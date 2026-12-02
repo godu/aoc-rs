@@ -25,6 +25,16 @@
     "cwd": "$ZED_WORKTREE_ROOT"
   },
   {
+    "label": "day: fetch input",
+    "command": "scripts/aoc.sh fetch \"$ZED_FILE\"",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "day: read puzzle",
+    "command": "scripts/aoc.sh read \"$ZED_FILE\"",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
     "label": "workspace: clippy",
     "command": "cargo clippy --workspace --all-targets -- -D warnings",
     "cwd": "$ZED_WORKTREE_ROOT"

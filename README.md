@@ -15,9 +15,28 @@ Solutions in Rust for every year from 2015 to 2026.
 
 Every day already has a template in `y<year>/src/bin/dayNN.rs`. To start a day:
 
-1. Paste your input into `inputs/<year>/dayNN.txt`.
+1. Fetch your input with `scripts/aoc.sh fetch <year> <day>` (see [Inputs](#inputs)).
 2. Fill in `parse`, `part1`, `part2` and the example in `tests`, and remove `#[ignore]`.
 3. If the year needs `nom` or `alga`, add `nom.workspace = true` / `alga.workspace = true` to `y<year>/Cargo.toml`.
+
+## Inputs
+
+Inputs are downloaded with [aoc-cli](https://github.com/scarvalhojr/aoc-cli) using your adventofcode.com session cookie.
+
+```bash
+cargo install aoc-cli
+```
+
+Log in to adventofcode.com, copy the `session` cookie value from the browser's DevTools
+(Application → Cookies), and save it to `~/.adventofcode.session`. The cookie lasts about a month.
+Never commit it.
+
+```bash
+scripts/aoc.sh fetch 2025 2   # -> inputs/2025/day02.txt (skipped if it already exists)
+scripts/aoc.sh read 2025 2    # print the puzzle description
+```
+
+Inputs are gitignored. Advent of Code asks that they not be redistributed.
 
 ## Usage
 
@@ -50,6 +69,8 @@ cargo watch -c -x 'test -p y2025 --bin day01'
 | `day: test` | `cargo test --bin dayNN` |
 | `day: test (incl. ignored)` | same, with `-- --include-ignored` |
 | `day: watch tests` | `cargo watch` on the day's tests (requires cargo-watch) |
+| `day: fetch input` | `scripts/aoc.sh fetch` for the open file |
+| `day: read puzzle` | `scripts/aoc.sh read` for the open file |
 | `workspace: clippy` | `cargo clippy --workspace --all-targets -- -D warnings` |
 
 The ▶ gutter buttons on `main` and `#[test]` functions also work.
