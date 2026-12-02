@@ -13,8 +13,14 @@ fn parse(input: &str) -> Vec<&str> {
 // ============================================================================
 
 fn part1(input: &str) -> usize {
-    let _data = parse(input);
-    todo!()
+    let floor = input.chars().fold(0i32, |acc, c| {
+        acc + match c {
+            '(' => 1,
+            ')' => -1,
+            _ => 0,
+        }
+    });
+    usize::try_from(floor).unwrap_or(0)
 }
 
 fn part2(input: &str) -> usize {
@@ -35,9 +41,16 @@ mod tests {
     const EXAMPLE: &str = "";
 
     #[test]
-    #[ignore]
     fn test_part1() {
-        assert_eq!(part1(EXAMPLE), 0);
+        assert_eq!(part1("(())"), 0);
+        assert_eq!(part1("()()"), 0);
+        assert_eq!(part1("((("), 3);
+        assert_eq!(part1("(()(()("), 3);
+        assert_eq!(part1("))((((("), 3);
+        assert_eq!(part1("())"), 0);
+        assert_eq!(part1("))("), 0);
+        assert_eq!(part1(")))"), 0);
+        assert_eq!(part1(")())())"), 0);
     }
 
     #[test]
