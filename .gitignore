@@ -11,7 +11,7 @@ Cargo.lock
 *~
 
 # AoC inputs (personal, don't commit)
-inputs/*.txt
+inputs/**/*.txt
 
 # OS
 .DS_Store

@@ -1,0 +1,7 @@
+[package]
+name = "y2015"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+common = { path = "../common" }
