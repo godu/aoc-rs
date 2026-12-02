@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::ops::{Add, Mul};
 
 use common::read_input;
@@ -50,6 +51,25 @@ fn invalid_ids(range: &Range) -> Vec<usize> {
     ids.collect()
 }
 
+fn repeated_ids(range: &Range) -> BTreeSet<usize> {
+    let mut ids = BTreeSet::new();
+    for digits in count_digits(range.0)..=count_digits(range.1) {
+        let low = range.0.max(10usize.pow(digits as u32 - 1));
+        let high = range.1.min(10usize.pow(digits as u32) - 1);
+        for block_digits in (1..digits).filter(|b| digits % b == 0) {
+            let multiplier: usize = (0..digits / block_digits)
+                .map(|k| 10usize.pow((k * block_digits) as u32))
+                .sum();
+            let first_block = low
+                .div_ceil(multiplier)
+                .max(10usize.pow(block_digits as u32 - 1));
+            let last_block = (high / multiplier).min(10usize.pow(block_digits as u32) - 1);
+            ids.extend((first_block..=last_block).map(|block| block * multiplier));
+        }
+    }
+    ids
+}
+
 // ============================================================================
 // Parsing
 // ============================================================================
@@ -81,8 +101,8 @@ fn part1(input: &str) -> usize {
 }
 
 fn part2(input: &str) -> usize {
-    let _data = parse(input);
-    todo!()
+    let data = parse(input);
+    data.iter().flat_map(repeated_ids).sum()
 }
 
 fn main() {
@@ -114,8 +134,18 @@ mod tests {
     }
 
     #[test]
-    #[ignore]
     fn test_part2() {
-        assert_eq!(part2(EXAMPLE), 0);
+        assert_eq!(part2("11-22"), 11 + 22);
+        assert_eq!(part2("95-115"), 99 + 111);
+        assert_eq!(part2("998-1012"), 999 + 1010);
+        assert_eq!(part2("1188511880-1188511890"), 1188511885);
+        assert_eq!(part2("222220-222224"), 222222);
+        assert_eq!(part2("1698522-1698528"), 0);
+        assert_eq!(part2("446443-446449"), 446446);
+        assert_eq!(part2("38593856-38593862"), 38593859);
+        assert_eq!(part2("565653-565659"), 565656);
+        assert_eq!(part2("824824821-824824827"), 824824824);
+        assert_eq!(part2("2121212118-2121212124"), 2121212121);
+        assert_eq!(part2(EXAMPLE), 4174379265);
     }
 }
