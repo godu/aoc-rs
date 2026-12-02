@@ -1,0 +1,32 @@
+[
+  {
+    "label": "day: run",
+    "command": "cargo run --manifest-path \"$ZED_DIRNAME/../../Cargo.toml\" --bin \"$ZED_STEM\"",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "day: run (release)",
+    "command": "cargo run --release --manifest-path \"$ZED_DIRNAME/../../Cargo.toml\" --bin \"$ZED_STEM\"",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "day: test",
+    "command": "cargo test --manifest-path \"$ZED_DIRNAME/../../Cargo.toml\" --bin \"$ZED_STEM\"",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "day: test (incl. ignored)",
+    "command": "cargo test --manifest-path \"$ZED_DIRNAME/../../Cargo.toml\" --bin \"$ZED_STEM\" -- --include-ignored",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "day: watch tests",
+    "command": "cargo watch -c -x \"test --manifest-path $ZED_DIRNAME/../../Cargo.toml --bin $ZED_STEM\"",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  },
+  {
+    "label": "workspace: clippy",
+    "command": "cargo clippy --workspace --all-targets -- -D warnings",
+    "cwd": "$ZED_WORKTREE_ROOT"
+  }
+]

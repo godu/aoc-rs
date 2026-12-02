@@ -7,8 +7,12 @@
   "lsp": {
     "rust-analyzer": {
       "initialization_options": {
+        "cargo": {
+          "allTargets": true
+        },
         "check": {
-          "command": "clippy"
+          "command": "clippy",
+          "allTargets": true
         }
       }
     }
