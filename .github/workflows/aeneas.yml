@@ -1,0 +1,44 @@
+name: Aeneas
+
+on:
+  push:
+    branches: [feat/y2015-day01-aeneas]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      AENEAS_IMAGE: aoe-aeneas:ci
+      AENEAS_SKIP_BUILD: "1"
+      AENEAS_CACHE: ${{ github.workspace }}/target/aeneas-cache
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build toolchain image
+        uses: docker/build-push-action@v6
+        with:
+          context: scripts/aeneas
+          tags: aoe-aeneas:ci
+          load: true
+          cache-from: type=gha,scope=aeneas-image
+          cache-to: type=gha,scope=aeneas-image,mode=max
+
+      - name: Cache Mathlib and Charon downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            target/aeneas-cache/.cache/mathlib
+            target/aeneas-cache/.cache/charon
+          key: aeneas-${{ hashFiles('y2015/verify/day01/lean/lake-manifest.json', 'scripts/aeneas/Dockerfile') }}
+          restore-keys: aeneas-
+
+      - name: Regenerate, drift check and prove
+        run: scripts/aeneas/verify.sh
