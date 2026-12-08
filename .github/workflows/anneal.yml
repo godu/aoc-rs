@@ -1,0 +1,70 @@
+name: Anneal
+
+on:
+  push:
+    branches: [main, feat/y2015-day01-anneal]
+    paths: ["y20*/verify/**", "scripts/anneal/**", ".github/workflows/anneal.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["y20*/verify/**", "scripts/anneal/**", ".github/workflows/anneal.yml"]
+  workflow_dispatch:
+
+env:
+  ANNEAL_VERSION: 0.2.0-alpha.16
+  CARGO_TERM_COLOR: always
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install bubblewrap
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends bubblewrap
+          # Ubuntu 24.04 blocks unprivileged user namespaces, which bubblewrap needs.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/bin/cargo-anneal
+            ~/.cache/anneal
+          key: anneal-${{ runner.os }}-${{ env.ANNEAL_VERSION }}
+
+      - name: Install cargo-anneal
+        run: |
+          command -v cargo-anneal || cargo install --locked "cargo-anneal@${ANNEAL_VERSION}"
+          cargo anneal setup
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/bin/cargo-anneal
+            ~/.cache/anneal
+          key: anneal-${{ runner.os }}-${{ env.ANNEAL_VERSION }}
+
+      - run: echo "ANNEAL_ARTIFACTS=$RUNNER_TEMP/anneal" >> "$GITHUB_ENV"
+
+      - name: Verify y2015 day01 delta
+        run: scripts/anneal/verify.sh y2015/verify/day01/request-delta.json
+
+      - name: Verify y2015 day01 final_floor
+        if: always()
+        run: scripts/anneal/verify.sh y2015/verify/day01/request-final_floor.json --allow-sorry-in-proof
+
+      - name: Verify y2015 day01 first_basement
+        if: always()
+        run: scripts/anneal/verify.sh y2015/verify/day01/request-first_basement.json --allow-sorry-in-proof
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: anneal-artifacts
+          path: ${{ env.ANNEAL_ARTIFACTS }}
+          if-no-files-found: ignore
