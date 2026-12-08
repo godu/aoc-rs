@@ -1,0 +1,10 @@
+name = "y2015_day01"
+defaultTargets = ["Y2015Day01"]
+
+[[require]]
+name = "aeneas"
+git = { url = "https://github.com/AeneasVerif/aeneas", subDir = "backends/lean" }
+rev = "0a8562fa5bf989a4ecfd7d89af51f6b70509142b"
+
+[[lean_lib]]
+name = "Y2015Day01"
