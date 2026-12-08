@@ -3,6 +3,9 @@
 **/target/
 Cargo.lock
 
+# Lean
+.lake/
+
 # IDE
 .idea/
 .vscode/
