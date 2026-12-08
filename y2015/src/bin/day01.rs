@@ -21,8 +21,14 @@ fn part1(input: &str) -> i32 {
 }
 
 fn part2(input: &str) -> usize {
-    let _data = parse(input);
-    todo!()
+    parse(input)
+        .scan(0, |floor, d| {
+            *floor += d;
+            Some(*floor)
+        })
+        .position(|s| s < 0)
+        .map(|i| i + 1)
+        .unwrap_or(0)
 }
 
 fn main() {
@@ -34,8 +40,6 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    const EXAMPLE: &str = "";
 
     #[test]
     fn test_part1() {
@@ -67,8 +71,10 @@ mod tests {
     }
 
     #[test]
-    #[ignore]
     fn test_part2() {
-        assert_eq!(part2(EXAMPLE), 0);
+        let cases = [(")", 1), ("()())", 5), ("(()))", 5), ("())((", 3)];
+        for (input, expected) in cases {
+            assert_eq!(part2(input), expected, "input: {input}");
+        }
     }
 }
