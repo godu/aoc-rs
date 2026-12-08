@@ -1,15 +1,18 @@
 use common::read_input;
 
+#[path = "../../verify/day01/lib.rs"]
+mod verified;
+
 // ============================================================================
 // Parsing
 // ============================================================================
 
-fn parse(input: &str) -> impl Iterator<Item = i32> + '_ {
-    input.trim().bytes().map(|b| match b {
-        b'(' => 1,
-        b')' => -1,
-        _ => unreachable!("unexpected character: {:?}", char::from(b)),
-    })
+fn parse(input: &str) -> &[u8] {
+    let bytes = input.trim().as_bytes();
+    if let Some(&b) = bytes.iter().find(|&&b| b != b'(' && b != b')') {
+        unreachable!("unexpected character: {:?}", char::from(b));
+    }
+    bytes
 }
 
 // ============================================================================
@@ -17,18 +20,11 @@ fn parse(input: &str) -> impl Iterator<Item = i32> + '_ {
 // ============================================================================
 
 fn part1(input: &str) -> i32 {
-    parse(input).sum()
+    verified::final_floor(parse(input))
 }
 
 fn part2(input: &str) -> usize {
-    parse(input)
-        .scan(0, |floor, d| {
-            *floor += d;
-            Some(*floor)
-        })
-        .position(|s| s < 0)
-        .map(|i| i + 1)
-        .unwrap_or(0)
+    verified::first_basement(parse(input))
 }
 
 fn main() {
@@ -67,12 +63,19 @@ mod tests {
     #[test]
     #[should_panic(expected = "unexpected character")]
     fn test_parse_rejects_garbage() {
-        parse("(x)").sum::<i32>();
+        parse("(x)");
     }
 
     #[test]
     fn test_part2() {
-        let cases = [(")", 1), ("()())", 5), ("(()))", 5), ("())((", 3)];
+        let cases = [
+            (")", 1),
+            ("()())", 5),
+            ("(()))", 5),
+            ("())((", 3),
+            ("(((", 0),
+            ("", 0),
+        ];
         for (input, expected) in cases {
             assert_eq!(part2(input), expected, "input: {input}");
         }
